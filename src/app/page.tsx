@@ -1,65 +1,122 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { topics, challenges, flashcards } from "@/data/topics";
+import { getProgress, type Progress } from "@/lib/progress";
+
+export default function Dashboard() {
+  const [progress, setProgress] = useState<Progress | null>(null);
+
+  useEffect(() => {
+    setProgress(getProgress());
+  }, []);
+
+  const topicsCompleted = progress?.completedTopics.length ?? 0;
+  const challengesDone = Object.values(progress?.challengeAttempts ?? {}).filter(
+    (a) => a.completed
+  ).length;
+  const flashcardsAttempted = Object.keys(progress?.flashcardScores ?? {}).length;
+
+  const stats = [
+    { label: "Topics Mastered", value: `${topicsCompleted}/${topics.length}`, href: "/topics" },
+    { label: "Challenges Done", value: `${challengesDone}/${challenges.length}`, href: "/challenges" },
+    { label: "Flashcards Practiced", value: `${flashcardsAttempted}/${flashcards.length}`, href: "/flashcards" },
+    { label: "Streak", value: `${progress?.streakDays ?? 0} days`, href: "#" },
+  ];
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div className="mx-auto max-w-7xl px-6 py-12">
+      <div className="mb-12">
+        <h1 className="text-4xl font-bold text-zinc-900 dark:text-white">
+          System Design Mastery
+        </h1>
+        <p className="mt-2 text-lg text-zinc-600 dark:text-zinc-400">
+          Your path to becoming a software architect. Practice HLD, LLD, distributed systems, and architecture patterns.
+        </p>
+      </div>
+
+      <div className="mb-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {stats.map((stat) => (
+          <Link
+            key={stat.label}
+            href={stat.href}
+            className="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+            <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">{stat.label}</p>
+            <p className="mt-1 text-3xl font-bold text-zinc-900 dark:text-white">{stat.value}</p>
+          </Link>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+        <section>
+          <h2 className="mb-4 text-xl font-semibold text-zinc-900 dark:text-white">Quick Start</h2>
+          <div className="space-y-3">
+            <QuickLink
+              href="/topics"
+              title="Study Topics"
+              description="Deep-dive into system design concepts with examples and interview tips"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            <QuickLink
+              href="/flashcards"
+              title="Flashcard Drill"
+              description="Spaced repetition cards covering all core concepts"
+            />
+            <QuickLink
+              href="/challenges"
+              title="Design Challenges"
+              description="Timed mock problems with hints and solution outlines"
+            />
+            <QuickLink
+              href="/practice"
+              title="Mock Interview"
+              description="Simulate a system design interview with structured prompts"
+            />
+          </div>
+        </section>
+
+        <section>
+          <h2 className="mb-4 text-xl font-semibold text-zinc-900 dark:text-white">Learning Path</h2>
+          <div className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+            <ol className="space-y-4">
+              <PathStep step={1} title="Fundamentals" description="CAP theorem, scaling, caching, load balancing" done={topicsCompleted >= 3} />
+              <PathStep step={2} title="Building Blocks" description="Queues, databases, consistent hashing, replication" done={topicsCompleted >= 7} />
+              <PathStep step={3} title="Design Patterns" description="Microservices, event-driven, CQRS, sagas, DDD" done={topicsCompleted >= 12} />
+              <PathStep step={4} title="Practice Problems" description="URL shortener, chat system, distributed cache" done={challengesDone >= 3} />
+              <PathStep step={5} title="Mock Interviews" description="End-to-end timed practice with evaluation criteria" done={challengesDone >= 5} />
+            </ol>
+          </div>
+        </section>
+      </div>
     </div>
+  );
+}
+
+function QuickLink({ href, title, description }: { href: string; title: string; description: string }) {
+  return (
+    <Link
+      href={href}
+      className="block rounded-lg border border-zinc-200 bg-white p-4 transition-colors hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700 dark:hover:bg-zinc-800"
+    >
+      <h3 className="font-medium text-zinc-900 dark:text-white">{title}</h3>
+      <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{description}</p>
+    </Link>
+  );
+}
+
+function PathStep({ step, title, description, done }: { step: number; title: string; description: string; done: boolean }) {
+  return (
+    <li className="flex gap-4">
+      <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
+        done ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300" : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
+      }`}>
+        {done ? "✓" : step}
+      </div>
+      <div>
+        <p className="font-medium text-zinc-900 dark:text-white">{title}</p>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">{description}</p>
+      </div>
+    </li>
   );
 }
